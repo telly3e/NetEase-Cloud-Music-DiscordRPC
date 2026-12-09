@@ -212,9 +212,11 @@ internal class Program
                     }
                     rpcClient.Update(rpc =>
                     {
-                        rpc.Details = $"🎵 {info.Title}".TruncateByUtf8Bytes(MaxRpcTextBytes);
-                        rpc.State   = $"🎤 {info.Artists}".TruncateByUtf8Bytes(MaxRpcTextBytes);
-                        rpc.Type    = ActivityType.Listening;
+                        rpc.Details       = FormatRpcText(info.Title);
+                        rpc.DetailsUrl    = info.Url;
+                        rpc.State         = FormatRpcText(info.Artists);
+                        rpc.Type          = ActivityType.Listening;
+                        rpc.StatusDisplay = StatusDisplayType.Details;
 
                         // single UtcNow sample so end - start == Duration exactly
                         var start = DateTime.UtcNow.Subtract(TimeSpan.FromSeconds(info.Schedule));
@@ -225,7 +227,8 @@ internal class Program
                         {
                             // fall back to Discord's default artwork when the cover url exceeds the limit
                             LargeImageKey  = info.Cover.WithinLength(MaxRpcImageKeyBytes) ? info.Cover : string.Empty,
-                            LargeImageText = $"💿 {info.Album}".TruncateByUtf8Bytes(MaxRpcTextBytes),
+                            LargeImageText = FormatRpcText(info.Album),
+                            LargeImageUrl  = info.Url,
                             SmallImageKey  = "timg",
                             SmallImageText = "NetEase CloudMusic",
                         };
@@ -236,11 +239,6 @@ internal class Program
                             {
                                 Label = "🎧 Listen",
                                 Url   = info.Url,
-                            },
-                            new Button
-                            {
-                                Label = "👏 View App on GitHub",
-                                Url   = "https://github.com/Kxnrl/NetEase-Cloud-Music-DiscordRPC",
                             },
                         ];
                     });
@@ -266,5 +264,18 @@ internal class Program
                 await Task.Delay(TimeSpan.FromMilliseconds(233));
             }
         }
+    }
+
+    private static string FormatRpcText(string text)
+    {
+        var trimmed = text.Trim();
+
+        // Discord RPC requires non-empty text fields to be at least 2 characters long
+        if (trimmed.Length == 1)
+        {
+            return trimmed + "\u200B";
+        }
+
+        return trimmed.TruncateByUtf8Bytes(MaxRpcTextBytes);
     }
 }
