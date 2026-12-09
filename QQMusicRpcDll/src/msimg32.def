@@ -1,0 +1,7 @@
+LIBRARY msimg32
+EXPORTS
+    vSetDdrawflag = Proxy_vSetDdrawflag @1
+    AlphaBlend = Proxy_AlphaBlend @2
+    DllInitialize = Proxy_DllInitialize @3
+    GradientFill = Proxy_GradientFill @4
+    TransparentBlt = Proxy_TransparentBlt @5

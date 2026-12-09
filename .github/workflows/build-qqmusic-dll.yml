@@ -1,0 +1,29 @@
+name: Build QQMusic RPC DLL (x86)
+
+on:
+  push:
+    branches: [ "master" ]
+    paths:
+      - "QQMusicRpcDll/**"
+      - ".github/workflows/build-qqmusic-dll.yml"
+  workflow_dispatch:
+
+jobs:
+  build-dll:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configure CMake (Win32 / x86)
+        run: cmake -S QQMusicRpcDll -B build-dll -A Win32
+
+      - name: Build Release DLL
+        run: cmake --build build-dll --config Release
+
+      - name: Upload msimg32.dll Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: qqmusic-rpc-msimg32-x86
+          path: build-dll/Release/msimg32.dll

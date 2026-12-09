@@ -331,3 +331,7 @@ ASALocalRun/
 
 
 .publish/
+
+# QQMusicRpcDll build artifacts
+QQMusicRpcDll/msimg32.dll
+build-dll/
